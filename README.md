@@ -129,7 +129,10 @@ helm install nfs-subdir-external-provisioner nfs-subdir-external-provisioner/nfs
     --set nfs.server=192.168.122.1 \
     --set nfs.path=/data/persist \
     --set storageClass.name=nfs-client \
-    --set storageClass.defaultClass=true
+    --set storageClass.defaultClass=true \
+    --set tolerations[0].key="node-role.kubernetes.io/control-plane" \
+    --set tolerations[0].operator="Exists" \
+    --set tolerations[0].effect="NoSchedule"    
 ```
 **disable local-path**
 kubectl patch storageclass local-path -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'

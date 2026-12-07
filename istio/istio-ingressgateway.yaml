@@ -1,17 +1,40 @@
-apiVersion: install.istio.io/v1alpha1
-kind: IstioOperator
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
 metadata:
-  name: ingress
+  name: ingress-gateway
+  namespace: ingress
 spec:
-  profile: empty
-  components:
-    ingressGateways:
-      - name: istio-ingressgateway
-        namespace: istio-ingress
-        enabled: true
-        label:
-          istio: ingressgateway
-  values:
-    gateways:
-      istio-ingressgateway:
-        injectionTemplate: gateway
+  gatewayClassName: istio
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+  - name: https
+    port: 443
+    protocol: HTTPS
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        name: ingress-tls
+    allowedRoutes:
+      namespaces:
+        from: All
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gw-options
+  namespace: ingress     # must be the same namespace as the Gateway
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: "true"
+          tolerations:
+            - key: "CriticalAddonsOnly"
+              operator: "Equal"
+              value: "true"
+              effect: "NoExecute"

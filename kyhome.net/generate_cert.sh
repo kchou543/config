@@ -1,5 +1,5 @@
 #!/bin/bash 
-domainname=kyhome.net
+domainname=k3s.local
 
 ########################  CREATE SERVER CERTIFICATE ###################################
 # create key pair 
@@ -21,14 +21,14 @@ distinguished_name = dn
 [ dn ]
 O=HOME
 emailAddress=kypydiy2027@gmail.com
-CN = *.kyhome.net
+CN = *.${domainname}
 
 [ v3_req ]
 basicConstraints = CA:FALSE
 subjectAltName = @alt_names
 
 [ alt_names ]
-DNS.1 = *.kyhome.net
+DNS.1 = *.${domainname}
 EOF
 
 # create csr :
