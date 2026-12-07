@@ -65,36 +65,23 @@ kybectl apply -f samples/addons
 ```
 
 # 8. Create Kubernet Gateway 
-``` YAML
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: observability-gateway
-  namespace: istio-system
-spec:
-  gatewayClassName: istio
-  listeners:
-  - name: http
-    port: 80
-    protocol: HTTP
-    allowedRoutes:
-      namespaces:
-        from: All
-```
-**if TLS is needed**
+
 ``` bash
-kubectl create secret tls observability-tls   --cert=cert-k3s.local.crt --key=cert-k3s.local.key -n istio-system
+kubectl create secret tls ingress-tls   --cert=cert-k3s.local.crt --key=cert-k3s.local.key -n ingress
 ```
 
 ``` YAML
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: observability-gateway
-  namespace: istio-system
+  name: ingress-gateway
+  namespace: ingress
 spec:
   gatewayClassName: istio
   listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
   - name: https
     port: 443
     protocol: HTTPS
@@ -102,10 +89,29 @@ spec:
       mode: Terminate
       certificateRefs:
       - kind: Secret
-        name: observability-tls
+        name: ingress-tls
     allowedRoutes:
       namespaces:
         from: All
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gw-options
+  namespace: ingress     # must be the same namespace as the Gateway
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: "true"
+          tolerations:
+            - key: "CriticalAddonsOnly"
+              operator: "Equal"
+              value: "true"
+              effect: "NoExecute"
+
 ```
 
 
